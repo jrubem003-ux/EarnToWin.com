@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AdReward</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+body{
+    background:#0b0b0b;
+    color:#fff;
+}
+header{
+    background:#111;
+    border-bottom:1px solid #222;
+    padding:15px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+header h1{
+    color:#00ffcc;
+    font-size:20px;
+}
+nav a{
+    margin-left:20px;
+    color:#aaa;
+    text-decoration:none;
+    font-size:14px;
+}
+nav a:hover{
+    color:#00ffcc;
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:40px 20px;
+}
+.card{
+    background:#141414;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 0 25px rgba(0,255,204,0.05);
+}
+.hidden{
+    display:none;
+}
+h2{
+    margin-bottom:10px;
+}
+p{
+    color:#aaa;
+}
+.points{
+    margin-top:15px;
+    color:#00ffcc;
+    font-size:18px;
+}
+button{
+    margin-top:20px;
+    padding:15px 30px;
+    border:none;
+    border-radius:8px;
+    background:#00ffcc;
+    color:#000;
+    font-size:16px;
+    cursor:pointer;
+}
+button:disabled{
+    background:#333;
+    color:#777;
+    cursor:not-allowed;
+}
+.notice{
+    margin-top:15px;
+    font-size:14px;
+    color:#777;
+}
+.notice.ok{
+    color:#00ffcc;
+}
+footer{
+    text-align:center;
+    padding:20px;
+    font-size:12px;
+    color:#555;
+}
+.ad-placeholder{
+    margin-top:25px;
+    padding:15px;
+    border:1px dashed #333;
+    color:#666;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AdReward</h1>
+    <nav>
+        <a href="#" onclick="showPage('home')">Home</a>
+        <a href="#" onclick="showPage('earn')">Earn</a>
+        <a href="#" onclick="showPage('redeem')">Redeem</a>
+    </nav>
+</header>
+
+<div class="container">
+
+    <!-- HOME -->
+    <div id="home" class="card">
+        <h2>Welcome</h2>
+        <p>Watch ads and earn points.</p>
+        <div class="points">Points: <span id="pHome">0</span></div>
+    </div>
+
+    <!-- EARN -->
+    <div id="earn" class="card hidden">
+        <h2>Earn Points</h2>
+        <p>Click the button to watch an ad.</p>
+
+        <button id="watchBtn" onclick="watchAd()">Watch Ad</button>
+
+        <div class="points">Points: <span id="pEarn">0</span></div>
+
+        <div class="ad-placeholder">
+            Ad platform will be placed here
+        </div>
+    </div>
+
+    <!-- REDEEM -->
+    <div id="redeem" class="card hidden">
+        <h2>Redeem Points</h2>
+        <p>Minimum required: <b>1000 points</b></p>
+
+        <button id="redeemBtn" onclick="redeem()">Redeem</button>
+
+        <div class="notice" id="redeemNotice"></div>
+
+        <div class="points">Points: <span id="pRedeem">0</span></div>
+    </div>
+
+</div>
+
+<footer>
+    © 2026 AdReward
+</footer>
+
+<script>
+const MIN_REDEEM = 1000;
+
+let points = localStorage.getItem("points")
+    ? parseInt(localStorage.getItem("points"))
+    : 0;
+
+updateUI();
+
+function showPage(page){
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("earn").classList.add("hidden");
+    document.getElementById("redeem").classList.add("hidden");
+    document.getElementById(page).classList.remove("hidden");
+}
+
+/*
+  BOTÃO VER ANÚNCIO
+  Aqui NÃO damos pontos.
+  Apenas chamamos a plataforma de anúncios.
+*/
+function watchAd(){
+    console.log("Waiting for ad platform...");
+
+    /*
+      EXEMPLO REAL FUTURO:
+
+      popads.show({
+          onComplete: adCompleted
+      });
+
+    */
+}
+
+/*
+  ✅ ÚNICA FUNÇÃO QUE DÁ PONTOS
+  A plataforma de anúncios deve chamar isto
+*/
+function adCompleted(){
+    points += 100;
+    localStorage.setItem("points", points);
+    updateUI();
+}
+
+/*
+  REDEEM
+*/
+function redeem(){
+    if(points < MIN_REDEEM) return;
+
+    points -= MIN_REDEEM;
+    localStorage.setItem("points", points);
+    updateUI();
+
+    alert("Redeem request sent successfully!");
+}
+
+/*
+  ATUALIZA TODA A INTERFACE
+*/
+function updateUI(){
+    document.getElementById("pHome").innerText = points;
+    document.getElementById("pEarn").innerText = points;
+    document.getElementById("pRedeem").innerText = points;
+
+    const redeemBtn = document.getElementById("redeemBtn");
+    const notice = document.getElementById("redeemNotice");
+
+    if(points >= MIN_REDEEM){
+        redeemBtn.disabled = false;
+        notice.innerText = "You can redeem your points.";
+        notice.className = "notice ok";
+    }else{
+        redeemBtn.disabled = true;
+        const missing = MIN_REDEEM - points;
+        notice.innerText = "You need " + missing + " more points to redeem.";
+        notice.className = "notice";
+    }
+}
+</script>
+
+</body>
+</html>
